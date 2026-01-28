@@ -206,6 +206,12 @@ func installWindowsService(c *cli.Context) error {
 	}
 	defer s.Close()
 	log.Info().Msg("cloudflared agent service is installed")
+	
+	// Pre-emptively try to remove the event log registry key. 
+	// If it doesn't exist, this returns an error which we can safely ignore (_).
+	// This ensures the next step (InstallAsEventCreate) doesn't fail due to a "ghost" key.
+	_ = eventlog.Remove(windowsServiceName)
+
 	err = eventlog.InstallAsEventCreate(windowsServiceName, eventlog.Error|eventlog.Warning|eventlog.Info)
 	if err != nil {
 		s.Delete()
